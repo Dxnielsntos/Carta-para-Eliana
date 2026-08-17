@@ -9,11 +9,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
     
-    <!-- Enlace a tu archivo de estilos -->
+    <!-- Aquí se enlaza tu archivo CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- SVG Defs simplificados para renderizar mucho más rápido -->
     <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
         <defs>
             <path id="h-path" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -168,11 +167,102 @@
 
             <p class="prose">Todo lo que viví antes solo me preparó para saber con absoluta convicción que <em>es a tu lado donde quiero estar</em>. Cualquier otra historia quedó atrás; no hay nadie más en mi cabeza ni en mis planes. Mi único anhelo eres tú, en mi presente y en todos los días que están por venir.</p>
             
-            <p class="signature text-cosmic">Con devoción,<br>Daniel</p>
+            <p class="signature text-cosmic">Con amor,<br>Daniel</p>
         </div>
     </div>
 
-    <!-- Enlace a tu archivo de JavaScript -->
-    <script src="script.js"></script>
+    <!-- Script de interactividad incluido en el HTML -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const envelope = document.querySelector('.envelope-wrapper') || document.getElementById('envelope');
+            const stage = document.querySelector('.stage') || document.getElementById('stage');
+            const readingView = document.querySelector('.reading-modal') || document.getElementById('reading-view');
+            const closeBtn = document.querySelector('.close-btn') || document.getElementById('close-btn');
+            const canvas = document.querySelector('#starfield') || document.querySelector('canvas');
+
+            if (!envelope || !canvas || !stage || !readingView || !closeBtn) {
+                console.error("Advertencia: No se encontró la carta o el fondo en el archivo HTML.");
+                return;
+            }
+
+            const ctx = canvas.getContext('2d', { alpha: true });
+            let isAnimating = false;
+            let stars = [];
+
+            const initCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                stars = [];
+                const starCount = window.innerWidth < 768 ? 120 : 280;
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        baseSize: Math.random() > 0.8 ? (Math.random() * 2.5 + 1.5) : (Math.random() * 1.5 + 0.5),
+                        color: Math.random() > 0.9 ? '#bae6fd' : (Math.random() > 0.8 ? '#fbcfe8' : '#ffffff'),
+                        twinkleSpeed: Math.random() * 0.002 + 0.001,
+                        timeOffset: Math.random() * Math.PI * 2
+                    });
+                }
+            };
+
+            const drawStars = (time) => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                const timeValue = time || performance.now();
+                
+                for (let i = 0; i < stars.length; i++) {
+                    const star = stars[i];
+                    const twinkle = (Math.sin(timeValue * star.twinkleSpeed + star.timeOffset) + 1) * 0.5;
+                    const currentSize = star.baseSize * (0.5 + 0.7 * twinkle); 
+                    const currentOpacity = 0.1 + 0.9 * twinkle;
+                    
+                    ctx.globalAlpha = currentOpacity;
+                    ctx.fillStyle = star.color;
+                    
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, currentSize / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                requestAnimationFrame(drawStars);
+            };
+
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(initCanvas, 200);
+            });
+            
+            initCanvas();
+            requestAnimationFrame(drawStars);
+
+            envelope.addEventListener('click', () => {
+                if (isAnimating) return; 
+                isAnimating = true;
+                envelope.classList.add('is-opening');
+                
+                setTimeout(() => {
+                    stage.classList.add('is-background');
+                    readingView.classList.add('is-visible');
+                    setTimeout(() => { isAnimating = false; }, 1000); 
+                }, 1100); 
+            });
+
+            closeBtn.addEventListener('click', () => {
+                if (isAnimating) return; 
+                isAnimating = true;
+                readingView.classList.remove('is-visible');
+                stage.classList.remove('is-background');
+                
+                setTimeout(() => {
+                    envelope.classList.remove('is-opening');
+                    
+                    setTimeout(() => {
+                        isAnimating = false;
+                    }, 1200);
+                }, 800);
+            });
+        });
+    </script>
 </body>
 </html>
