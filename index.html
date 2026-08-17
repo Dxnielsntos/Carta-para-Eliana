@@ -31,12 +31,19 @@
             display: flex; justify-content: center; align-items: center; perspective: 2000px;
         }
 
-        #starfield { position: fixed; inset: 0; z-index: 1; pointer-events: none; width: 100vw; height: 100vh; }
+        /* --- OPTIMIZACIÓN EXTREMA: ESTRELLAS POR CSS (CERO JAVASCRIPT) --- */
+        #starfield { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+        .star-layer { position: absolute; top: 0; left: 0; border-radius: 50%; background: transparent; will-change: opacity; }
+        .layer-1 { width: 1.5px; height: 1.5px; animation: twinkle 3s infinite alternate; }
+        .layer-2 { width: 2px; height: 2px; animation: twinkle 4s infinite alternate 1.5s; }
+        .layer-3 { width: 2.5px; height: 2.5px; animation: twinkle 5s infinite alternate 3s; }
+        @keyframes twinkle { 0% { opacity: 0.15; } 100% { opacity: 1; } }
 
+        /* --- OPTIMIZACIÓN DE PLANETAS Y RESPLANDOR --- */
         .heart-planet {
             position: fixed; z-index: 2; pointer-events: none;
             animation: orbitPlanet 40s linear infinite;
-            will-change: transform; 
+            will-change: transform; transform-style: preserve-3d;
         }
         @keyframes orbitPlanet {
             0% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -44,14 +51,16 @@
             100% { transform: translate3d(0, 0, 0) rotate(0deg); }
         }
 
-        /* Se separó el filtro en el SVG hijo para optimizar el caché de la GPU */
         .planet-1 { width: 42vw; max-width: 420px; top: -8%; left: -5%; opacity: 0.95; animation-duration: 45s; }
         .planet-2 { width: 32vw; max-width: 320px; bottom: 5%; right: -2%; opacity: 0.95; animation-duration: 35s; animation-delay: -10s; }
         .planet-3 { width: 18vw; max-width: 180px; top: 12%; right: 12%; opacity: 0.9; animation-duration: 50s; animation-delay: -25s; }
 
-        .planet-1 svg { filter: drop-shadow(0 0 45px rgba(14, 165, 233, 0.45)); transform: translateZ(0); will-change: filter; display: block; }
-        .planet-2 svg { filter: drop-shadow(0 0 40px rgba(217, 119, 6, 0.4)); transform: translateZ(0); will-change: filter; display: block; }
-        .planet-3 svg { filter: drop-shadow(0 0 30px rgba(220, 38, 38, 0.4)); transform: translateZ(0); will-change: filter; display: block; }
+        /* Reemplazo de drop-shadow por radial-gradient (Infinitamente más rápido) */
+        .glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: 50%; z-index: -1; pointer-events: none; }
+        .glow-1 { width: 130%; height: 130%; background: radial-gradient(circle, rgba(14, 165, 233, 0.45) 0%, transparent 60%); }
+        .glow-2 { width: 130%; height: 130%; background: radial-gradient(circle, rgba(217, 119, 6, 0.4) 0%, transparent 60%); }
+        .glow-3 { width: 130%; height: 130%; background: radial-gradient(circle, rgba(220, 38, 38, 0.4) 0%, transparent 60%); }
+        .heart-planet svg { display: block; transform: translateZ(0); } /* Fuerza el caché gráfico */
 
         .page-frame { position: fixed; inset: 15px; border: 1px solid rgba(255, 255, 255, 0.05); pointer-events: none; z-index: 5; border-radius: 4px; }
         .page-corner { 
@@ -63,17 +72,15 @@
 
         .text-cosmic { font-family: 'Great Vibes', cursive; color: var(--text-galaxy); line-height: 1.4; font-weight: normal; }
 
-        /* Optimización de transiciones */
-        .stage { position: relative; z-index: 20; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), filter 1.2s, opacity 1.2s; will-change: transform, filter, opacity; }
-        .stage.is-background { filter: blur(10px); transform: scale3d(0.85, 0.85, 1) translate3d(0, 50px, 0); pointer-events: none; opacity: 0; }
+        /* OPTIMIZACIÓN DE BLUR: Se elimina el filter de la transition para evitar colapsos */
+        .stage { position: relative; z-index: 20; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 1.2s; will-change: transform, opacity; }
+        .stage.is-background { filter: blur(8px); transform: scale3d(0.85, 0.85, 1) translate3d(0, 50px, 0); pointer-events: none; opacity: 0; }
 
-        /* Optimización de la sombra: Se separa el movimiento del pulso de luz */
         .envelope-wrapper { position: relative; width: 400px; height: 260px; margin: 0 auto; animation: gentleFloat 6s ease-in-out infinite; transform-style: preserve-3d; cursor: pointer; border-radius: 4px; will-change: transform; }
         @keyframes gentleFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -15px, 0); } }
 
-        .env-back { position: absolute; inset: 0; background: #f4f6f8; border-radius: 4px; box-shadow: inset 0 0 40px rgba(148, 163, 184, 0.3), 0 0 60px rgba(255, 255, 255, 0.08), 0 40px 80px rgba(0, 0, 0, 0.8); }
+        .env-back { position: absolute; inset: 0; background: #f4f6f8; border-radius: 4px; box-shadow: inset 0 0 40px rgba(148, 163, 184, 0.3), 0 0 60px rgba(255, 255, 255, 0.08), 0 40px 80px rgba(0, 0, 0, 0.8); transform: translateZ(0); }
         
-        /* El pulso brillante ahora está acelerado por GPU usando opacity */
         .env-back::after {
             content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
             box-shadow: 0 0 70px rgba(255, 255, 255, 0.12), 0 50px 90px rgba(0, 0, 0, 0.9);
@@ -81,25 +88,23 @@
         }
         @keyframes gentleShadow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
-        .env-silver-lining { position: absolute; inset: 0; background: var(--silver-gradient); background-size: 200%; animation: shine 4s linear infinite; clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%); z-index: 3; }
+        .env-silver-lining { position: absolute; inset: 0; background: var(--silver-gradient); background-size: 200%; animation: shine 4s linear infinite; clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%); z-index: 3; transform: translateZ(0); }
         @keyframes shine { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
-        .env-front { position: absolute; inset: 2px; z-index: 4; background: linear-gradient(to bottom, #ffffff, #f1f5f9); clip-path: polygon(0 0, 50% 49.5%, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 -3px 10px rgba(0,0,0,0.15)); }
+        .env-front { position: absolute; inset: 2px; z-index: 4; background: linear-gradient(to bottom, #ffffff, #f1f5f9); clip-path: polygon(0 0, 50% 49.5%, 100% 0, 100% 100%, 0 100%); transform: translateZ(1px); box-shadow: 0 -3px 10px rgba(0,0,0,0.15); }
 
         .letter-preview { 
             position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; 
             background: #fff; border-radius: 2px; box-shadow: 0 0 15px rgba(0,0,0,0.1); 
             z-index: 2; display: flex; flex-direction: column; align-items: center; 
             padding-top: 25px; border: 1px solid rgba(203, 213, 225, 0.5); overflow: hidden; 
-            will-change: transform;
-            transition: transform 0.6s ease-in-out 0s; 
+            will-change: transform; transition: transform 0.6s ease-in-out 0s; transform: translateZ(0);
         }
         
         .preview-title { font-size: 3.2rem; margin: 0; }
         
         .envelope-wrapper.is-opening .letter-preview { 
-            transform: translate3d(0, -80%, 0) scale(0.95); 
-            transition: transform 0.6s ease-in-out 0.5s; 
+            transform: translate3d(0, -80%, 0) scale(0.95); transition: transform 0.6s ease-in-out 0.5s; 
         }
 
         .env-flap-container { 
@@ -107,25 +112,30 @@
             z-index: 6; transform-origin: top center; transform-style: preserve-3d; will-change: transform; 
             transition: transform 0.5s ease-in-out 0.6s, z-index 0s 0.6s; 
         }
-        .flap-silver { position: absolute; inset: 0; background: var(--silver-gradient); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-        .flap-paper { position: absolute; left: 2px; right: 2px; top: 2px; bottom: 0; background: linear-gradient(to bottom, #ffffff, #f1f5f9); clip-path: polygon(0 0, 100% 0, 50% 100%); box-shadow: inset 0 5px 20px rgba(255,255,255,0.8); }
+        /* OPTIMIZACIÓN 3D: Se ocultan los elementos complejos al girar */
+        .flap-silver, .flap-paper, .wax-seal { backface-visibility: hidden; }
+
+        .flap-silver { position: absolute; inset: 0; background: var(--silver-gradient); clip-path: polygon(0 0, 100% 0, 50% 100%); transform: translateZ(0.5px); }
+        .flap-paper { position: absolute; left: 2px; right: 2px; top: 2px; bottom: 0; background: linear-gradient(to bottom, #ffffff, #f1f5f9); clip-path: polygon(0 0, 100% 0, 50% 100%); box-shadow: inset 0 5px 20px rgba(255,255,255,0.8); transform: translateZ(1px); }
         
         .envelope-wrapper.is-opening .env-flap-container { 
-            transform: rotateX(180deg); 
-            z-index: 1; 
-            transition: transform 0.5s ease-in-out 0s, z-index 0s 0.25s; 
+            transform: rotateX(180deg); z-index: 1; transition: transform 0.5s ease-in-out 0s, z-index 0s 0.25s; 
         }
 
-        /* Optimización del sello de cera */
         .wax-seal { 
-            position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); 
-            width: 85px; height: 85px; z-index: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.7)); 
-            transition: transform 0.4s ease, opacity 0.3s ease; 
-            will-change: transform, opacity;
+            position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%) translateZ(2px); 
+            width: 85px; height: 85px; z-index: 10; 
+            transition: transform 0.4s ease, opacity 0.3s ease; will-change: transform, opacity;
         }
-        .envelope-wrapper:hover .wax-seal { transform: translateX(-50%) scale(1.08); }
+        /* Se reemplazó filter: drop-shadow por una sombra falsa para rendimiento */
+        .wax-seal::after {
+            content: ''; position: absolute; inset: 10px; border-radius: 50%; z-index: -1;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.7); pointer-events: none;
+        }
+
+        .envelope-wrapper:hover .wax-seal { transform: translateX(-50%) translateZ(2px) scale(1.08); }
         .envelope-wrapper.is-opening .wax-seal { 
-            opacity: 0; transform: translateX(-50%) scale(0.5); pointer-events: none; 
+            opacity: 0; transform: translateX(-50%) translateZ(2px) scale(0.5); pointer-events: none; 
             transition: transform 0.3s ease 0s, opacity 0.3s ease 0s; 
         }
 
@@ -166,17 +176,9 @@
         .highlight-quote { 
             display: block; 
             font-family: 'Cormorant Garamond', serif; 
-            font-style: normal;
-            font-weight: 600;
-            font-size: 1.8rem; 
-            color: var(--text-highlight); 
-            text-align: center; 
-            margin: 35px 0; 
-            padding: 20px 15px; 
-            border-top: 1px dashed rgba(76, 29, 149, 0.25); 
-            border-bottom: 1px dashed rgba(76, 29, 149, 0.25); 
-            background: linear-gradient(to right, transparent, rgba(76, 29, 149, 0.03), transparent); 
-            line-height: 1.4;
+            font-style: normal; font-weight: 600; font-size: 1.8rem; color: var(--text-highlight); text-align: center; 
+            margin: 35px 0; padding: 20px 15px; border-top: 1px dashed rgba(76, 29, 149, 0.25); border-bottom: 1px dashed rgba(76, 29, 149, 0.25); 
+            background: linear-gradient(to right, transparent, rgba(76, 29, 149, 0.03), transparent); line-height: 1.4;
         }
 
         .signature { text-align: right; font-size: 3.8rem; margin-top: 45px; padding-right: 20px; }
@@ -206,6 +208,7 @@
                 <stop offset="85%" stop-color="#000000" stop-opacity="0.95"/>
                 <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
             </radialGradient>
+            
             <filter id="earth-land" x="-20%" y="-20%" width="140%" height="140%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="4" result="noise"/>
                 <feColorMatrix type="matrix" values="0 0 0 0 0.133 0 0 0 0 0.772 0 0 0 0 0.368 15 0 0 0 -6.5" in="noise"/>
@@ -222,15 +225,10 @@
                     <use href="#h-path" fill="url(#h-shadow)"/>
                 </g>
             </g>
+            
             <linearGradient id="jupiter-colors" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#8a5a3a"/>
-                <stop offset="15%" stop-color="#d4a373"/>
-                <stop offset="25%" stop-color="#faedcd"/>
-                <stop offset="40%" stop-color="#bc6c25"/>
-                <stop offset="55%" stop-color="#e9edc9"/>
-                <stop offset="70%" stop-color="#d4a373"/>
-                <stop offset="85%" stop-color="#faedcd"/>
-                <stop offset="100%" stop-color="#8a5a3a"/>
+                <stop offset="0%" stop-color="#8a5a3a"/> <stop offset="15%" stop-color="#d4a373"/> <stop offset="25%" stop-color="#faedcd"/> <stop offset="40%" stop-color="#bc6c25"/>
+                <stop offset="55%" stop-color="#e9edc9"/> <stop offset="70%" stop-color="#d4a373"/> <stop offset="85%" stop-color="#faedcd"/> <stop offset="100%" stop-color="#8a5a3a"/>
             </linearGradient>
             <filter id="jupiter-winds" x="-20%" y="-20%" width="140%" height="140%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.005 0.35" numOctaves="6" result="noise"/>
@@ -242,6 +240,7 @@
                     <use href="#h-path" fill="url(#h-shadow)"/>
                 </g>
             </g>
+            
             <filter id="mars-surface" x="-20%" y="-20%" width="140%" height="140%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="7" result="noise"/>
                 <feColorMatrix type="luminanceToAlpha" in="noise" result="alphaNoise"/>
@@ -256,6 +255,7 @@
                     <use href="#h-path" fill="url(#h-shadow)"/>
                 </g>
             </g>
+            
             <filter id="wax-3d" x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
                 <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.2" specularExponent="20" lighting-color="#ffffff" result="specOut">
@@ -275,15 +275,24 @@
         </defs>
     </svg>
 
-    <canvas id="starfield"></canvas>
+    <!-- LAS ESTRELLAS AHORA SE GENERAN POR CSS, SE ELIMINÓ EL CANVAS -->
+    <div id="starfield">
+        <div class="star-layer layer-1" id="stars1"></div>
+        <div class="star-layer layer-2" id="stars2"></div>
+        <div class="star-layer layer-3" id="stars3"></div>
+    </div>
 
+    <!-- LOS PLANETAS AHORA USAN RESPLANDORES CSS EN LUGAR DE FILTROS SVG -->
     <div class="heart-planet planet-1">
+        <div class="glow glow-1"></div>
         <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-earth"/></svg>
     </div>
     <div class="heart-planet planet-2">
+        <div class="glow glow-2"></div>
         <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-jupiter"/></svg>
     </div>
     <div class="heart-planet planet-3">
+        <div class="glow glow-3"></div>
         <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-mars"/></svg>
     </div>
 
@@ -354,55 +363,30 @@
     </div>
 
     <script>
+        // SCRIPT ULTRA OPTIMIZADO (Sin procesos cíclicos pesados)
         document.addEventListener('DOMContentLoaded', () => {
+            // GENERADOR DE ESTRELLAS CSS AL CARGAR
+            const generateCSSStars = (elementId, count) => {
+                let shadows = [];
+                for (let i = 0; i < count; i++) {
+                    const color = Math.random() > 0.8 ? '#bae6fd' : (Math.random() > 0.8 ? '#fbcfe8' : '#ffffff');
+                    shadows.push(`${Math.floor(Math.random() * 100)}vw ${Math.floor(Math.random() * 100)}vh ${color}`);
+                }
+                document.getElementById(elementId).style.boxShadow = shadows.join(', ');
+            };
+
+            // Crear las estrellas de fondo una sola vez (se auto-ajustan con vw y vh)
+            const starCount = window.innerWidth < 768 ? 40 : 80;
+            generateCSSStars('stars1', starCount);
+            generateCSSStars('stars2', starCount - 10);
+            generateCSSStars('stars3', starCount - 20);
+
+            // LOGICA DE APERTURA Y CIERRE
             const envelope = document.getElementById('envelope');
             const stage = document.getElementById('stage');
             const readingView = document.getElementById('reading-view');
             const closeBtn = document.getElementById('close-btn');
-            
-            const canvas = document.getElementById('starfield');
-            const ctx = canvas.getContext('2d', { alpha: true });
             let isAnimating = false;
-            let stars = [];
-
-            const initCanvas = () => {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                stars = [];
-                const starCount = window.innerWidth < 768 ? 120 : 280;
-                for (let i = 0; i < starCount; i++) {
-                    stars.push({
-                        x: Math.random() * canvas.width,
-                        y: Math.random() * canvas.height,
-                        baseSize: Math.random() > 0.8 ? (Math.random() * 2.5 + 1.5) : (Math.random() * 1.5 + 0.5),
-                        color: Math.random() > 0.9 ? '#bae6fd' : (Math.random() > 0.8 ? '#fbcfe8' : '#ffffff'),
-                        twinkleSpeed: Math.random() * 0.002 + 0.001,
-                        timeOffset: Math.random() * Math.PI * 2
-                    });
-                }
-            };
-
-            const drawStars = (time) => {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                for (let i = 0; i < stars.length; i++) {
-                    const star = stars[i];
-                    const twinkle = (Math.sin(time * star.twinkleSpeed + star.timeOffset) + 1) / 2;
-                    const currentSize = star.baseSize * (0.5 + 0.7 * twinkle); 
-                    const currentOpacity = 0.1 + 0.9 * twinkle;
-                    
-                    ctx.globalAlpha = currentOpacity;
-                    ctx.fillStyle = star.color;
-                    
-                    // OPTIMIZACIÓN EXTREMA: Se cambia arc (trazar círculos lentos) por fillRect (cuadrados súper rápidos). 
-                    // Visualmente es indetectable a este tamaño (1.5px) en celulares y rinde 10x más rápido.
-                    ctx.fillRect(Math.floor(star.x), Math.floor(star.y), currentSize, currentSize);
-                }
-                requestAnimationFrame(drawStars);
-            };
-
-            window.addEventListener('resize', initCanvas);
-            initCanvas();
-            requestAnimationFrame(drawStars);
 
             envelope.addEventListener('click', () => {
                 if (isAnimating) return; isAnimating = true;
@@ -422,10 +406,7 @@
                 
                 setTimeout(() => {
                     envelope.classList.remove('is-opening');
-                    
-                    setTimeout(() => {
-                        isAnimating = false;
-                    }, 1200);
+                    setTimeout(() => { isAnimating = false; }, 1200);
                 }, 800);
             });
         });
