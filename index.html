@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta para Eliana</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <!-- Enlace a tu archivo de estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- SVG Defs simplificados para renderizar mucho más rápido -->
+    <svg style="position: absolute; width: 0; height: 0; pointer-events: none;" aria-hidden="true">
+        <defs>
+            <path id="h-path" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            <clipPath id="h-clip"><use href="#h-path"/></clipPath>
+            <radialGradient id="h-shadow" cx="30%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+                <stop offset="20%" stop-color="#ffffff" stop-opacity="0.05"/>
+                <stop offset="55%" stop-color="#000000" stop-opacity="0.65"/>
+                <stop offset="85%" stop-color="#000000" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
+            </radialGradient>
+            <filter id="earth-land" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="3" result="noise"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 0.133 0 0 0 0 0.772 0 0 0 0 0.368 15 0 0 0 -6.5" in="noise"/>
+            </filter>
+            <filter id="earth-clouds" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" result="noise"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.5" in="noise"/>
+            </filter>
+            <g id="planet-earth">
+                <g clip-path="url(#h-clip)">
+                    <rect x="-5" y="-5" width="34" height="34" fill="#0ea5e9"/>
+                    <rect x="-5" y="-5" width="34" height="34" filter="url(#earth-land)"/>
+                    <rect x="-5" y="-5" width="34" height="34" filter="url(#earth-clouds)" opacity="0.6"/>
+                    <use href="#h-path" fill="url(#h-shadow)"/>
+                </g>
+            </g>
+            <linearGradient id="jupiter-colors" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#8a5a3a"/>
+                <stop offset="15%" stop-color="#d4a373"/>
+                <stop offset="25%" stop-color="#faedcd"/>
+                <stop offset="40%" stop-color="#bc6c25"/>
+                <stop offset="55%" stop-color="#e9edc9"/>
+                <stop offset="70%" stop-color="#d4a373"/>
+                <stop offset="85%" stop-color="#faedcd"/>
+                <stop offset="100%" stop-color="#8a5a3a"/>
+            </linearGradient>
+            <filter id="jupiter-winds" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.005 0.35" numOctaves="4" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <g id="planet-jupiter">
+                <g clip-path="url(#h-clip)">
+                    <rect x="-5" y="-5" width="34" height="34" fill="url(#jupiter-colors)" filter="url(#jupiter-winds)"/>
+                    <use href="#h-path" fill="url(#h-shadow)"/>
+                </g>
+            </g>
+            <filter id="mars-surface" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="4" result="noise"/>
+                <feColorMatrix type="luminanceToAlpha" in="noise" result="alphaNoise"/>
+                <feDiffuseLighting in="alphaNoise" surfaceScale="2.5" diffuseConstant="1.6" lighting-color="#fca5a5" result="light">
+                    <fePointLight x="0" y="0" z="15"/>
+                </feDiffuseLighting>
+                <feBlend mode="multiply" in="SourceGraphic" in2="light"/>
+            </filter>
+            <g id="planet-mars">
+                <g clip-path="url(#h-clip)">
+                    <rect x="-5" y="-5" width="34" height="34" fill="#b91c1c" filter="url(#mars-surface)"/>
+                    <use href="#h-path" fill="url(#h-shadow)"/>
+                </g>
+            </g>
+            <filter id="wax-3d" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="2" result="blur"/>
+                <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.2" specularExponent="20" lighting-color="#ffffff" result="specOut">
+                    <fePointLight x="-20" y="-30" z="80"/>
+                </feSpecularLighting>
+                <feComposite in="specOut" in2="SourceAlpha" operator="in" result="specOut"/>
+                <feOffset dx="1" dy="4" in="blur" result="dropShadow"/>
+                <feFlood flood-color="#000" flood-opacity="0.4" result="shadowColor"/>
+                <feComposite in="shadowColor" in2="dropShadow" operator="in" result="shadow"/>
+                <feMerge> <feMergeNode in="shadow"/> <feMergeNode in="SourceGraphic"/> <feMergeNode in="specOut"/> </feMerge>
+            </filter>
+            <linearGradient id="cosmic-svg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1e103c"/>
+                <stop offset="50%" stop-color="#4c1d95"/>
+                <stop offset="100%" stop-color="#1e103c"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <canvas id="starfield"></canvas>
+
+    <div class="heart-planet planet-1">
+        <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-earth"/></svg>
+    </div>
+    <div class="heart-planet planet-2">
+        <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-jupiter"/></svg>
+    </div>
+    <div class="heart-planet planet-3">
+        <svg viewBox="0 0 24 24" style="width:100%; height:100%;"><use href="#planet-mars"/></svg>
+    </div>
+
+    <div class="page-frame">
+        <div class="page-corner pc-tl"></div>
+        <div class="page-corner pc-tr"></div>
+        <div class="page-corner pc-bl"></div>
+        <div class="page-corner pc-br"></div>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="envelope-wrapper" id="envelope">
+            <div class="env-back"></div>
+            
+            <div class="letter-preview">
+                <div class="preview-title text-cosmic">Feliz cumpleaños</div>
+            </div>
+            
+            <div class="env-silver-lining"></div>
+            <div class="env-front"></div>
+            <div class="env-flap-container" id="flap">
+                <div class="flap-silver"></div>
+                <div class="flap-paper"></div>
+                <div class="wax-seal">
+                    <svg viewBox="0 0 120 120" style="width: 100%; height: 100%; overflow: visible;">
+                        <g filter="url(#wax-3d)">
+                            <path d="M 60 5 C 80 2, 105 15, 112 40 C 118 65, 100 95, 75 110 C 45 120, 10 100, 5 70 C 0 40, 20 12, 60 5 Z" fill="#94a3b8" />
+                            <path d="M 60 15 C 75 14, 98 25, 100 50 C 102 75, 85 98, 60 100 C 35 102, 18 85, 15 60 C 12 35, 40 16, 60 15 Z" fill="#64748b" />
+                            <circle cx="59" cy="59" r="38" fill="#475569" />
+                            <text x="60" y="80" font-family="'Great Vibes', cursive" font-size="55" fill="#f8fafc" text-anchor="middle" filter="drop-shadow(0px 1px 2px rgba(0,0,0,0.8))">E</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reading-modal" id="reading-view">
+        <div class="letter-body">
+            <div class="letter-corner lc-tl"></div>
+            <div class="letter-corner lc-tr"></div>
+            <div class="letter-corner lc-bl"></div>
+            <div class="letter-corner lc-br"></div>
+            <div class="close-btn" id="close-btn">Doblar Carta</div>
+            
+            <h1 class="title-main text-cosmic">Feliz cumpleaños</h1>
+            <svg class="divider-svg" viewBox="0 0 200 30">
+                <path fill="url(#cosmic-svg-grad)" d="M100,15 C80,0 60,15 0,15 C60,15 80,30 100,15 C120,0 140,15 200,15 C140,15 120,30 100,15 Z"/>
+                <circle cx="100" cy="15" r="4" fill="#6d28d9"/>
+            </svg>
+            
+            <p class="prose"><span class="drop-cap">H</span>oy, en el día en que el mundo tuvo el <em>privilegio de verte nacer</em>, no encuentro una mejor manera de celebrar tu vida que abriéndote por completo mi corazón. Festejar tu cumpleaños es agradecer al universo por el instante exacto en que llegaste para <em>hacerlo todo más brillante</em>.</p>
+            
+            <p class="prose">No es ningún secreto que te amo con cada célula de mi cuerpo, pero hoy sentí la necesidad de detenerme a explicarte el motivo. Si alguna vez te preguntas por qué me entrego a ti con <em>tanta certeza</em>, la respuesta es clara:</p>
+            
+            <span class="highlight-quote">“Porque en tus ojos encontré la dirección correcta para mi vida.”</span>
+            
+            <p class="prose">Muchas veces he creído que tú eres mi mayor deseo pero, me permito decir que es una gran confusión, en realidad <em>tú eres parte de cada una de las cosas</em> que mi mente idealista me ha dejado desear para mi vida y sé que hasta mis planes más simples tendrán éxito si aún estás presente.</p>
+            
+            <p class="prose">Tú le diste forma a todo aquello que no me había permitido ni soñar, tu existencia viaja más lejos que mi propia imaginación.</p>
+
+            <p class="prose">Después de nuestro último desacuerdo, sentí la urgencia de recordártelo. Sé que el pasado nos trajo un momento difícil y, si alguna palabra te generó la más mínima duda, permíteme desvanecerla por completo. Tal vez no tenga el poder para arrancar de raíz esas inseguridades cuyo origen desconozco, ni sepa cómo borrar los miedos que a veces te visitan, pero te ofrezco una <em>promesa inquebrantable</em>: haré absolutamente todo lo que esté en mis manos para ser <em>el refugio que abrigue y cuide tu corazón</em>.</p>
+
+            <p class="prose">Todo lo que viví antes solo me preparó para saber con absoluta convicción que <em>es a tu lado donde quiero estar</em>. Cualquier otra historia quedó atrás; no hay nadie más en mi cabeza ni en mis planes. Mi único anhelo eres tú, en mi presente y en todos los días que están por venir.</p>
+            
+            <p class="signature text-cosmic">Con devoción,<br>Daniel</p>
+        </div>
+    </div>
+
+    <!-- Enlace a tu archivo de JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
