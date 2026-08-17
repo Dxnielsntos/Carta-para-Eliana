@@ -1,10 +1,17 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const envelope = document.getElementById('envelope');
-    const stage = document.getElementById('stage');
-    const readingView = document.getElementById('reading-view');
-    const closeBtn = document.getElementById('close-btn');
-    
-    const canvas = document.getElementById('starfield');
+    // Usamos selectores más flexibles por si no actualizaste el archivo HTML
+    const envelope = document.querySelector('.envelope-wrapper') || document.getElementById('envelope');
+    const stage = document.querySelector('.stage') || document.getElementById('stage');
+    const readingView = document.querySelector('.reading-modal') || document.getElementById('reading-view');
+    const closeBtn = document.querySelector('.close-btn') || document.getElementById('close-btn');
+    const canvas = document.querySelector('#starfield') || document.querySelector('canvas');
+
+    // Validación de seguridad
+    if (!envelope || !canvas || !stage || !readingView || !closeBtn) {
+        console.error("Advertencia: No se encontró la carta o el fondo en el archivo HTML.");
+        return;
+    }
+
     const ctx = canvas.getContext('2d', { alpha: true });
     let isAnimating = false;
     let stars = [];
@@ -28,15 +35,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const drawStars = (time) => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Salvaguarda para el tiempo de animación
+        const timeValue = time || performance.now();
+        
         for (let i = 0; i < stars.length; i++) {
             const star = stars[i];
-            const twinkle = (Math.sin(time * star.twinkleSpeed + star.timeOffset) + 1) * 0.5;
+            const twinkle = (Math.sin(timeValue * star.twinkleSpeed + star.timeOffset) + 1) * 0.5;
             const currentSize = star.baseSize * (0.5 + 0.7 * twinkle); 
             const currentOpacity = 0.1 + 0.9 * twinkle;
             
             ctx.globalAlpha = currentOpacity;
             ctx.fillStyle = star.color;
-            ctx.fillRect(star.x - currentSize/2, star.y - currentSize/2, currentSize, currentSize);
+            
+            // Dibujado en círculos para mantener exactamente tu diseño original
+            ctx.beginPath();
+            ctx.arc(star.x, star.y, currentSize / 2, 0, Math.PI * 2);
+            ctx.fill();
         }
         requestAnimationFrame(drawStars);
     };
@@ -51,7 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(drawStars);
 
     envelope.addEventListener('click', () => {
-        if (isAnimating) return; isAnimating = true;
+        if (isAnimating) return; 
+        isAnimating = true;
         envelope.classList.add('is-opening');
         
         setTimeout(() => {
@@ -62,7 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     closeBtn.addEventListener('click', () => {
-        if (isAnimating) return; isAnimating = true;
+        if (isAnimating) return; 
+        isAnimating = true;
         readingView.classList.remove('is-visible');
         stage.classList.remove('is-background');
         
