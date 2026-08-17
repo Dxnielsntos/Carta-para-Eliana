@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --silver-gradient: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 40%, #94a3b8 60%, #e2e8f0 100%);
@@ -37,12 +37,7 @@
             position: fixed; z-index: 2; pointer-events: none;
             animation: orbitPlanet 40s linear infinite;
             will-change: transform; 
-            contain: paint layout;
-            transform: translateZ(0);
-            backface-visibility: hidden;
         }
-        .heart-planet svg { transform: translateZ(0); }
-
         @keyframes orbitPlanet {
             0% { transform: translate3d(0, 0, 0) rotate(0deg); }
             50% { transform: translate3d(0, -25px, 0) rotate(4deg); }
@@ -63,11 +58,11 @@
 
         .text-cosmic { font-family: 'Great Vibes', cursive; color: var(--text-galaxy); line-height: 1.4; font-weight: normal; }
 
-        .stage { position: relative; z-index: 20; transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 1.2s ease, filter 1.2s ease; will-change: transform, opacity; }
+        .stage { position: relative; z-index: 20; transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform, filter, opacity; }
         .stage.is-background { filter: blur(10px); transform: scale3d(0.85, 0.85, 1) translate3d(0, 50px, 0); pointer-events: none; opacity: 0; }
 
-        .envelope-wrapper { position: relative; width: 400px; height: 260px; margin: 0 auto; animation: gentleFloat 6s ease-in-out infinite; transform-style: preserve-3d; cursor: pointer; box-shadow: 0 0 65px rgba(255, 255, 255, 0.1), 0 45px 85px rgba(0, 0, 0, 0.85); border-radius: 4px; will-change: transform; }
-        @keyframes gentleFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -15px, 0); } }
+        .envelope-wrapper { position: relative; width: 400px; height: 260px; margin: 0 auto; animation: gentleFloat 6s ease-in-out infinite; transform-style: preserve-3d; cursor: pointer; box-shadow: 0 0 60px rgba(255, 255, 255, 0.08), 0 40px 80px rgba(0, 0, 0, 0.8); border-radius: 4px; will-change: transform; }
+        @keyframes gentleFloat { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -15px, 0); box-shadow: 0 0 70px rgba(255, 255, 255, 0.12), 0 50px 90px rgba(0, 0, 0, 0.9); } }
 
         .env-back { position: absolute; inset: 0; background: #f4f6f8; border-radius: 4px; box-shadow: inset 0 0 40px rgba(148, 163, 184, 0.3); }
         .env-silver-lining { position: absolute; inset: 0; background: var(--silver-gradient); background-size: 200%; animation: shine 4s linear infinite; clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%); z-index: 3; }
@@ -83,9 +78,9 @@
             will-change: transform;
             transition: transform 0.6s ease-in-out 0s; 
         }
-
+        
         .preview-title { font-size: 3.2rem; margin: 0; }
-
+        
         .envelope-wrapper.is-opening .letter-preview { 
             transform: translate3d(0, -80%, 0) scale(0.95); 
             transition: transform 0.6s ease-in-out 0.5s; 
@@ -98,7 +93,7 @@
         }
         .flap-silver { position: absolute; inset: 0; background: var(--silver-gradient); clip-path: polygon(0 0, 100% 0, 50% 100%); }
         .flap-paper { position: absolute; left: 2px; right: 2px; top: 2px; bottom: 0; background: linear-gradient(to bottom, #ffffff, #f1f5f9); clip-path: polygon(0 0, 100% 0, 50% 100%); box-shadow: inset 0 5px 20px rgba(255,255,255,0.8); }
-
+        
         .envelope-wrapper.is-opening .env-flap-container { 
             transform: rotateX(180deg); 
             z-index: 1; 
@@ -108,7 +103,7 @@
         .wax-seal { 
             position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); 
             width: 85px; height: 85px; z-index: 10; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.7)); 
-            transition: transform 0.4s ease, opacity 0.3s ease; 
+            transition: all 0.4s ease; 
         }
         .envelope-wrapper:hover .wax-seal { transform: translateX(-50%) scale(1.08); }
         .envelope-wrapper.is-opening .wax-seal { 
@@ -121,7 +116,7 @@
         .reading-modal::-webkit-scrollbar { width: 6px; } .reading-modal::-webkit-scrollbar-track { background: transparent; } .reading-modal::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
 
         .letter-body { position: relative; padding: 70px 60px; min-height: 100%; background: #ffffff; }
-
+        
         .letter-corner { position: absolute; width: 60px; height: 60px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231e103c' d='M30,15 A 35 35 0 0 0 75,70 A 45 45 0 0 1 30,15 Z'/%3E%3Cpath fill='%234c1d95' d='M80,10 L82,18 L90,20 L82,22 L80,30 L78,22 L70,20 L78,18 Z'/%3E%3Cpath fill='%236d28d9' d='M20,70 L21.5,76.5 L28,78 L21.5,79.5 L20,86 L18.5,79.5 L12,78 L18.5,76.5 Z'/%3E%3Ccircle cx='90' cy='45' r='2' fill='%234c1d95'/%3E%3Ccircle cx='50' cy='85' r='1.5' fill='%231e103c'/%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; opacity: 0.9; }
         .lc-tl { top: 15px; left: 15px; } .lc-tr { top: 15px; right: 15px; transform: scaleX(-1); } .lc-bl { bottom: 15px; left: 15px; transform: scaleY(-1); } .lc-br { bottom: 15px; right: 15px; transform: scale(-1, -1); }
 
@@ -130,9 +125,9 @@
 
         .title-main { font-size: 4.8rem; text-align: center; margin: 10px 0 0 0; }
         .divider-svg { display: block; margin: 0 auto 35px auto; width: 150px; opacity: 0.9; }
-
+        
         .prose { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; line-height: 1.85; color: var(--text-body); margin-bottom: 1.8rem; text-align: justify; letter-spacing: 0.2px; font-weight: 500; }
-
+        
         .drop-cap {
             font-family: 'Great Vibes', cursive;
             font-size: 4.8rem;
@@ -194,11 +189,11 @@
                 <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
             </radialGradient>
             <filter id="earth-land" x="-20%" y="-20%" width="140%" height="140%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="3" result="noise"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="4" result="noise"/>
                 <feColorMatrix type="matrix" values="0 0 0 0 0.133 0 0 0 0 0.772 0 0 0 0 0.368 15 0 0 0 -6.5" in="noise"/>
             </filter>
             <filter id="earth-clouds" x="-20%" y="-20%" width="140%" height="140%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" result="noise"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" result="noise"/>
                 <feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 8 0 0 0 -4.5" in="noise"/>
             </filter>
             <g id="planet-earth">
@@ -220,7 +215,7 @@
                 <stop offset="100%" stop-color="#8a5a3a"/>
             </linearGradient>
             <filter id="jupiter-winds" x="-20%" y="-20%" width="140%" height="140%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.005 0.35" numOctaves="4" result="noise"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.005 0.35" numOctaves="6" result="noise"/>
                 <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
             </filter>
             <g id="planet-jupiter">
@@ -230,7 +225,7 @@
                 </g>
             </g>
             <filter id="mars-surface" x="-20%" y="-20%" width="140%" height="140%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="4" result="noise"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.18" numOctaves="7" result="noise"/>
                 <feColorMatrix type="luminanceToAlpha" in="noise" result="alphaNoise"/>
                 <feDiffuseLighting in="alphaNoise" surfaceScale="2.5" diffuseConstant="1.6" lighting-color="#fca5a5" result="light">
                     <fePointLight x="0" y="0" z="15"/>
@@ -336,23 +331,18 @@
 
             <p class="prose">Todo lo que viví antes solo me preparó para saber con absoluta convicción que <em>es a tu lado donde quiero estar</em>. Cualquier otra historia quedó atrás; no hay nadie más en mi cabeza ni en mis planes. Mi único anhelo eres tú, en mi presente y en todos los días que están por venir.</p>
             
-            <p class="signature text-cosmic">Con amor,<br>Daniel</p>
+            <p class="signature text-cosmic">Con devoción,<br>Daniel</p>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const envelope = document.querySelector('.envelope-wrapper') || document.getElementById('envelope');
-            const stage = document.querySelector('.stage') || document.getElementById('stage');
-            const readingView = document.querySelector('.reading-modal') || document.getElementById('reading-view');
-            const closeBtn = document.querySelector('.close-btn') || document.getElementById('close-btn');
-            const canvas = document.querySelector('#starfield') || document.querySelector('canvas');
-
-            if (!envelope || !canvas || !stage || !readingView || !closeBtn) {
-                console.error("Advertencia: No se encontró la carta o el fondo en el archivo HTML.");
-                return;
-            }
-
+            const envelope = document.getElementById('envelope');
+            const stage = document.getElementById('stage');
+            const readingView = document.getElementById('reading-view');
+            const closeBtn = document.getElementById('close-btn');
+            
+            const canvas = document.getElementById('starfield');
             const ctx = canvas.getContext('2d', { alpha: true });
             let isAnimating = false;
             let stars = [];
@@ -376,18 +366,13 @@
 
             const drawStars = (time) => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                
-                const timeValue = time || performance.now();
-                
-                for (let i = 0; i < stars.length; i++) {
-                    const star = stars[i];
-                    const twinkle = (Math.sin(timeValue * star.twinkleSpeed + star.timeOffset) + 1) * 0.5;
+                for (let star of stars) {
+                    const twinkle = (Math.sin(time * star.twinkleSpeed + star.timeOffset) + 1) / 2;
                     const currentSize = star.baseSize * (0.5 + 0.7 * twinkle); 
                     const currentOpacity = 0.1 + 0.9 * twinkle;
                     
                     ctx.globalAlpha = currentOpacity;
                     ctx.fillStyle = star.color;
-                    
                     ctx.beginPath();
                     ctx.arc(star.x, star.y, currentSize / 2, 0, Math.PI * 2);
                     ctx.fill();
@@ -395,18 +380,12 @@
                 requestAnimationFrame(drawStars);
             };
 
-            let resizeTimeout;
-            window.addEventListener('resize', () => {
-                clearTimeout(resizeTimeout);
-                resizeTimeout = setTimeout(initCanvas, 200);
-            });
-            
+            window.addEventListener('resize', initCanvas);
             initCanvas();
             requestAnimationFrame(drawStars);
 
             envelope.addEventListener('click', () => {
-                if (isAnimating) return; 
-                isAnimating = true;
+                if (isAnimating) return; isAnimating = true;
                 envelope.classList.add('is-opening');
                 
                 setTimeout(() => {
@@ -417,8 +396,7 @@
             });
 
             closeBtn.addEventListener('click', () => {
-                if (isAnimating) return; 
-                isAnimating = true;
+                if (isAnimating) return; isAnimating = true;
                 readingView.classList.remove('is-visible');
                 stage.classList.remove('is-background');
                 
